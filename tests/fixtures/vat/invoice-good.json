@@ -1,0 +1,16 @@
+{
+  "form": "Mushak-6.3",
+  "seller": {"name": "Example Traders Ltd.", "bin": "000000001-0101", "address": "House 1, Road 1, Example Area, Dhaka"},
+  "buyer": {"name": "Sample Buyer Co.", "bin": "000000002-0101", "address": "Plot 2, Example Industrial Area, Gazipur", "registered": true},
+  "invoice_no": "EXT-2026-000123",
+  "issue_date": "2026-11-20",
+  "issue_time": "15:04",
+  "supply_type": "goods",
+  "delivery": {"address": "Plot 2, Example Industrial Area, Gazipur", "vehicle": "Covered van, DHAKA METRO-TA-00-0000"},
+  "items": [
+    {"description": "Office chair", "unit": "pcs", "quantity": 2, "unit_price": "1500.00", "sd_rate": 0, "vat_rate": 15, "value": "3000.00", "sd_amount": "0.00", "vat_amount": "450.00", "total": "3450.00"},
+    {"description": "Beverage carton", "unit": "carton", "quantity": 1, "unit_price": "1000.00", "sd_rate": 10, "vat_rate": 15, "value": "1000.00", "sd_amount": "100.00", "vat_amount": "165.00", "total": "1265.00"}
+  ],
+  "totals": {"value": "4000.00", "sd": "100.00", "vat": "615.00", "grand_total": "4715.00"},
+  "authorized_person": {"name": "Test Signatory", "designation": "Accounts Officer"}
+}

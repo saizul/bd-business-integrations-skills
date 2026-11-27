@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Release artifacts (built by .github/workflows/release.yml)
+dist/
+
+# Never commit credentials, keys or real reports (they contain customer data)
+.env
+*.env
+!*.env.example
+*.pem
+*.key
+reports/
+settlements/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,12 @@
+{
+  "seller": {"name": "Example Traders Ltd.", "bin": "1234567890", "address": ""},
+  "buyer": {"name": "Sample Buyer Co.", "registered": true},
+  "invoice_no": "",
+  "issue_date": "20/11/2026",
+  "delivery": {"address": "Gazipur"},
+  "items": [
+    {"description": "Beverage carton", "unit": "carton", "quantity": 1, "unit_price": "1000.00", "sd_rate": 10, "vat_rate": 15, "vat_amount": "150.00", "total": "1250.00"},
+    {"description": "Service fee", "quantity": 1, "unit_price": "abc", "vat_rate": 12}
+  ],
+  "totals": {"value": "1000.00", "sd": "100.00", "vat": "150.00", "grand_total": "1250.00"}
+}

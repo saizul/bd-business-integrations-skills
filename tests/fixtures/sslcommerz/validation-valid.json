@@ -1,0 +1,15 @@
+{
+  "status": "VALID",
+  "tran_date": "2026-11-20 15:04:05",
+  "tran_id": "ORD-1001",
+  "val_id": "2611201504051TEST0000000001",
+  "amount": "1500.00",
+  "store_amount": "1462.50",
+  "currency": "BDT",
+  "bank_tran_id": "261120150405TESTBANK0001",
+  "card_type": "BKASH-BKash",
+  "currency_type": "BDT",
+  "currency_amount": "1500.00",
+  "risk_level": "0",
+  "risk_title": "Safe"
+}

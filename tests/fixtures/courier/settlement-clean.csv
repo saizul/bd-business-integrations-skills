@@ -1,0 +1,3 @@
+merchant_order_id,tracking_code,delivery_status,cash_collection,delivery_fee,cod_fee,net_payable
+1001,SBX-C-0001,delivered,1500,60,15,1425
+1007,SBX-C-0007,delivered,0,60,0,-60

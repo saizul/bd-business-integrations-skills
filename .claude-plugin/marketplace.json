@@ -1,0 +1,38 @@
+{
+  "name": "bd-business-integrations-skills",
+  "description": "Agent Skills for integrating Bangladeshi business services: bKash, Nagad, SSLCommerz, couriers, SMS, phone/address data, VAT invoices and payment reconciliation.",
+  "owner": {
+    "name": "Saizul Amin",
+    "url": "https://github.com/saizul"
+  },
+  "plugins": [
+    {
+      "name": "bd-business-integrations-skills",
+      "source": "./",
+      "description": "bKash Tokenized Checkout, Nagad, SSLCommerz IPN validation, Pathao/Steadfast/RedX courier APIs and COD reconciliation, BD SMS/OTP with Bangla segment counting, +880 phone and district normalisation, Mushak-6.3 VAT invoices and gateway settlement reconciliation.",
+      "category": "development",
+      "tags": [
+        "bangladesh",
+        "bkash",
+        "nagad",
+        "sslcommerz",
+        "payment-gateway",
+        "courier",
+        "sms",
+        "vat",
+        "ecommerce",
+        "bangla"
+      ],
+      "skills": [
+        "./skills/bkash-integration",
+        "./skills/nagad-integration",
+        "./skills/sslcommerz-integration",
+        "./skills/courier-apis",
+        "./skills/sms-gateways",
+        "./skills/bd-phone-and-address",
+        "./skills/vat-invoice-bd",
+        "./skills/payment-reconciliation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Invoice,Consignment ID,Status,Collected Amount,Delivery Charge,COD Charge,Payout
+1001,SBX-C-0001,Delivered,"1,500.00",60,15,1425
+1002,SBX-C-0002,Delivered,800,60,8,732
+1003,SBX-C-0003,Partial Delivered,1100,110,11,979
+1004,SBX-C-0004,Returned,0,60,0,-60
+1005,SBX-C-0005,Delivered,1200,60,12,1100
+1005,SBX-C-0005,Delivered,1200,60,12,1128
+1999,SBX-C-0099,Delivered,500,60,5,435
+1007,SBX-C-0007,Delivered,0,60,0,-60

@@ -1,0 +1,29 @@
+{
+  "name": "bd-business-integrations-skills",
+  "displayName": "Bangladesh Business Integrations Skills",
+  "version": "0.1.0",
+  "description": "Agent Skills for developers integrating Bangladeshi business services: bKash, Nagad and SSLCommerz payments, Pathao/Steadfast/RedX couriers, SMS and OTP, +880 phone and address normalisation, Mushak-6.3 VAT invoices and payment reconciliation, with tested offline scripts.",
+  "author": {
+    "name": "Saizul Amin",
+    "url": "https://github.com/saizul"
+  },
+  "homepage": "https://github.com/saizul/bd-business-integrations-skills",
+  "repository": "https://github.com/saizul/bd-business-integrations-skills",
+  "license": "MIT",
+  "keywords": [
+    "bangladesh",
+    "bkash",
+    "nagad",
+    "sslcommerz",
+    "payment-gateway",
+    "courier",
+    "pathao",
+    "steadfast",
+    "redx",
+    "sms",
+    "otp",
+    "vat",
+    "mushak",
+    "bangla"
+  ]
+}

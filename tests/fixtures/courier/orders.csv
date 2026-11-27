@@ -1,0 +1,8 @@
+order_id,customer,cod_amount,status,delivery_charge
+1001,Test A,1500,delivered,60
+1002,Test B,850,delivered,60
+1003,Test C,2200,delivered,110
+1004,Test D,990,returned,60
+1005,Test E,1200,delivered,60
+1006,Test F,650,shipped,60
+1007,Test G,0,delivered,60

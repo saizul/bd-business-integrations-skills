@@ -1,0 +1,3 @@
+tran_id,bank_tran_id,amount,store_amount,currency
+B2001,SBXBANK01,1000.00,975.00,BDT
+B2002,SBXBANK02,2000.00,1950.00,BDT

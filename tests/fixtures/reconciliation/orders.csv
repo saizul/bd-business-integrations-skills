@@ -1,0 +1,8 @@
+order_id,amount,status,gateway_txn_id,refunded_amount
+A1001,1000.00,paid,SBXTRX001,0
+A1002,2500.00,paid,SBXTRX002,0
+A1003,1500.00,refunded,SBXTRX003,1500
+A1004,800.00,pending,,0
+A1005,1200.00,paid,SBXTRX005,0
+A1006,999.00,paid,SBXTRX006,0
+A1007,500.00,partially_refunded,SBXTRX007,200

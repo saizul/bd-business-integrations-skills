@@ -1,0 +1,14 @@
+{
+  "paymentID": "TR0011SANDBOX0000000000001",
+  "customerMsisdn": "01700000000",
+  "payerReference": "CUST-42",
+  "paymentExecuteTime": "2026-11-20T15:04:05:123 GMT+0600",
+  "trxID": "SBX00TEST1",
+  "transactionStatus": "Completed",
+  "amount": "1250.00",
+  "currency": "BDT",
+  "intent": "sale",
+  "merchantInvoiceNumber": "INV-1001",
+  "statusCode": "0000",
+  "statusMessage": "Successful"
+}

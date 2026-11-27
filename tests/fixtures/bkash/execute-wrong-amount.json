@@ -1,0 +1,11 @@
+{
+  "paymentID": "TR0011SANDBOX0000000000001",
+  "trxID": "SBX00TEST2",
+  "transactionStatus": "Completed",
+  "amount": "12.50",
+  "currency": "BDT",
+  "intent": "sale",
+  "merchantInvoiceNumber": "INV-9999",
+  "statusCode": "0000",
+  "statusMessage": "Successful"
+}
