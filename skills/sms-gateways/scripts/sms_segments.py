@@ -17,6 +17,12 @@ Examples:
   sms_segments.py "Your OTP is 482913. Valid for 5 minutes."
   sms_segments.py --file template.txt --max-parts 2 --json
   echo "আপনার ওটিপি 482913" | sms_segments.py - --split
+  sms_segments.py "Hi {name}, order {order} shipped" --var name=20 --var order=10
+  sms_segments.py "প্রিয় {name}" --var name=15:bn --recipients 5000 --price-per-part 0.35
+
+Templates: {name} and {{name}} placeholders are filled with --var NAME=LEN worst-case
+filler (X, or a Bangla letter with NAME=LEN:bn) before counting. Placeholders without
+--var are counted as written and reported.
 
 Exit codes: 0 = ok, 1 = more parts than --max-parts, 2 = input error.
 """
@@ -25,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -51,6 +58,43 @@ LOOKALIKES = {
     "\t": " ",
 }
 LIMITS = {"GSM-7": (160, 153), "UCS-2": (70, 67)}
+PLACEHOLDER_RE = re.compile(r"\{\{\s*([A-Za-z_][\w.-]*)\s*\}\}|\{([A-Za-z_][\w.-]*)\}")
+FILLERS = {"gsm": "X", "bn": "\u0985"}  # X costs 1 septet; U+0985 (Bangla A) forces UCS-2
+
+
+def parse_var(spec: str) -> tuple[str, int, str]:
+    """Parse NAME=LEN or NAME=LEN:bn into (name, length, filler kind)."""
+    name, sep, rest = spec.partition("=")
+    length, _, kind = rest.partition(":")
+    kind = kind or "gsm"
+    if not sep or not name or not length.isdigit() or kind not in FILLERS:
+        raise ValueError(f"bad --var {spec!r}; use NAME=LEN or NAME=LEN:bn")
+    return name, int(length), kind
+
+
+def fill_template(text: str, variables: dict[str, tuple[int, str]]) -> tuple[str, list[str]]:
+    """Replace placeholders with worst-case filler; return (text, names left unfilled)."""
+    missing: list[str] = []
+
+    def sub(m: re.Match) -> str:
+        name = m.group(1) or m.group(2)
+        if name not in variables:
+            if name not in missing:
+                missing.append(name)
+            return m.group(0)
+        length, kind = variables[name]
+        return FILLERS[kind] * length
+
+    return PLACEHOLDER_RE.sub(sub, text), missing
+
+
+def estimate_cost(parts: int, recipients: int, price: float) -> dict:
+    return {
+        "recipients": recipients,
+        "price_per_part": price,
+        "total_parts": parts * recipients,
+        "total_cost": round(parts * recipients * price, 2),
+    }
 
 
 def is_gsm7(text: str) -> bool:
@@ -130,8 +174,28 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--max-parts", type=int, help="fail (exit 1) when the message needs more parts")
     p.add_argument("--split", action="store_true", help="print each part")
     p.add_argument("--keep-newline", action="store_true", help="keep a trailing newline from file/stdin")
+    p.add_argument(
+        "--var",
+        action="append",
+        default=[],
+        metavar="NAME=LEN[:bn]",
+        help="fill {NAME} with LEN worst-case characters (:bn = Bangla); repeatable",
+    )
+    p.add_argument("--recipients", type=int, help="number of recipients for a cost estimate")
+    p.add_argument("--price-per-part", type=float, help="price of one SMS part (any currency) for a cost estimate")
     p.add_argument("--json", action="store_true", help="print JSON")
     args = p.parse_args(argv)
+    try:
+        variables = {name: (length, kind) for name, length, kind in map(parse_var, args.var)}
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if (args.recipients is None) != (args.price_per_part is None):
+        print("error: --recipients and --price-per-part go together", file=sys.stderr)
+        return 2
+    if (args.recipients is not None and args.recipients < 0) or (args.price_per_part or 0) < 0:
+        print("error: --recipients and --price-per-part must not be negative", file=sys.stderr)
+        return 2
     try:
         if args.file:
             text = Path(args.file).read_text(encoding="utf-8")
@@ -148,7 +212,18 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if (args.file or args.text == "-") and not args.keep_newline:
         text = text.rstrip("\r\n")
+    template = text
+    text, unfilled = fill_template(text, variables) if variables else (text, [])
+    if not variables:
+        unfilled = list(dict.fromkeys(m.group(1) or m.group(2) for m in PLACEHOLDER_RE.finditer(text)))
     result = analyse(text)
+    if variables:
+        result["template"] = template
+        result["variables"] = {k: {"length": n, "filler": kind} for k, (n, kind) in variables.items()}
+    if unfilled:
+        result["unfilled_placeholders"] = unfilled
+    if args.recipients is not None:
+        result["cost"] = estimate_cost(result["parts"], args.recipients, args.price_per_part)
     over = args.max_parts is not None and result["parts"] > args.max_parts
     if args.split:
         result["part_texts"] = split_parts(text, result["encoding"])
@@ -170,6 +245,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  replace {s['char']!r} ({s['name']}) with {s['replace_with']!r}")
         if "gsm7_alternative" in result:
             print(f"With replacements: GSM-7, {result['gsm7_alternative']['parts']} part(s)")
+        if variables:
+            filled = ", ".join(f"{k}={n}{':bn' if kind == 'bn' else ''}" for k, (n, kind) in variables.items())
+            print(f"Template filled with worst-case values: {filled}")
+        if unfilled:
+            print(f"Placeholders counted as written (add --var NAME=LEN): {', '.join(unfilled)}")
+        if "cost" in result:
+            c = result["cost"]
+            print(f"Cost: {c['total_parts']} parts x {c['price_per_part']} = {c['total_cost']:.2f}")
         for i, part in enumerate(result.get("part_texts", []), 1):
             print(f"--- part {i} ---\n{part}")
         if over:

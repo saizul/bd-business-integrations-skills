@@ -1,6 +1,6 @@
 ---
 name: sms-gateways
-description: Send transactional and OTP SMS in Bangladesh through local gateways (SSL Wireless, BulkSMSBD, Alpha SMS, MiM, Banglalink/GP/Robi enterprise APIs, and others) - masking vs non-masking sender IDs and registration, OTP design (length, expiry, attempt limits, rate limits, hashing, resend cooldown), Bangla Unicode messages and cost, delivery reports, provider failover and template hygiene. Includes a segment calculator script for GSM-7 vs UCS-2 (160/153 and 70/67 rules, extension characters, emoji, Bangla code points) that explains which characters force Unicode and suggests GSM-7 replacements. Use when the user adds SMS or OTP login, picks a BD SMS provider, asks "how many SMS will this Bangla message cost", sees messages split or garbled Bangla, or asks about masking SMS / sender ID.
+description: Send transactional and OTP SMS in Bangladesh through local gateways (SSL Wireless, BulkSMSBD, Alpha SMS, MiM, Banglalink/GP/Robi enterprise APIs, and others) - masking vs non-masking sender IDs and registration, OTP design (length, expiry, attempt limits, rate limits, hashing, resend cooldown), Bangla Unicode messages and cost, delivery reports, provider failover and template hygiene. Includes a segment calculator script for GSM-7 vs UCS-2 (160/153 and 70/67 rules, extension characters, emoji, Bangla code points) that explains which characters force Unicode and suggests GSM-7 replacements, sizes templates with worst-case placeholder values and estimates campaign cost. Use when the user adds SMS or OTP login, picks a BD SMS provider, asks "how many SMS will this Bangla message cost", sees messages split or garbled Bangla, or asks about masking SMS / sender ID.
 license: MIT
 compatibility: Python 3.8+ standard library only. The script is offline and never sends SMS.
 metadata:
@@ -43,7 +43,14 @@ summarises them with pointers, and the user must confirm with their provider.
    ```bash
    python3 scripts/sms_segments.py "Your ExampleShop OTP is 482913. Valid 5 min. Do not share."
    python3 scripts/sms_segments.py --file templates/otp_bn.txt --max-parts 2 --json
+   python3 scripts/sms_segments.py "Hi {name}, order {order} is on the way" \
+     --var name=25:bn --var order=12 --recipients 20000 --price-per-part 0.35
    ```
+   - Templates: `--var NAME=LEN` fills `{NAME}` / `{{NAME}}` with the longest realistic
+     value (`:bn` = Bangla, which also flips an English template to UCS-2). Placeholders
+     without `--var` are counted as written and listed, so size them all.
+   - `--recipients` with `--price-per-part` prints the campaign cost (parts x recipients x
+     price, in the provider's currency).
    - Bangla (or any curly quote, en dash, emoji) -> UCS-2: 70 units, 67 per part.
    - Keep OTP SMS to one part where possible: English OTP in GSM-7, or a short Bangla
      text. The script lists offending characters and a GSM-7 alternative.

@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Added
+
+- `sms-gateways`: `sms_segments.py --var NAME=LEN[:bn]` fills `{NAME}` and `{{NAME}}`
+  template placeholders with worst-case filler (GSM-7 or Bangla) before counting, and
+  lists placeholders that were left unfilled; `--recipients` with `--price-per-part`
+  adds a campaign cost estimate to text and JSON output.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added
