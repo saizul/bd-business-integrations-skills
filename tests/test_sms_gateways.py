@@ -92,3 +92,46 @@ def test_cli_errors():
     assert run_script(SKILL, SCRIPT).returncode == 2
     assert run_script(SKILL, SCRIPT, "--file", "missing.txt").returncode == 2
     assert run_script(SKILL, SCRIPT, "--help").returncode == 0
+
+
+def test_fill_template_worst_case():
+    text, missing = mod.fill_template("Hi {name}, order {{ order }} {city}", {"name": (5, "gsm"), "order": (3, "bn")})
+    assert text == "Hi XXXXX, order অঅঅ {city}"
+    assert missing == ["city"]
+    assert mod.parse_var("name=12") == ("name", 12, "gsm")
+    assert mod.parse_var("name=12:bn") == ("name", 12, "bn")
+    for bad in ("name", "name=abc", "=3", "name=3:xx"):
+        with pytest.raises(ValueError):
+            mod.parse_var(bad)
+
+
+def test_bangla_variable_flips_english_template_to_ucs2():
+    r = run_script(SKILL, SCRIPT, "Dear {name}, your order is on the way.", "--var", "name=20:bn", "--json")
+    data = json.loads(r.stdout)
+    assert r.returncode == 0
+    assert data["encoding"] == "UCS-2" and data["characters"] == 52 and data["parts"] == 1
+    assert data["variables"] == {"name": {"length": 20, "filler": "bn"}}
+    r = run_script(SKILL, SCRIPT, "Dear {name}, your order is on the way.", "--var", "name=20", "--json")
+    assert json.loads(r.stdout)["encoding"] == "GSM-7"
+
+
+def test_cost_and_unfilled_placeholders():
+    r = run_script(
+        SKILL, SCRIPT, "OTP {code} for {brand}", "--var", "code=6", "--recipients", "1000", "--price-per-part", "0.35"
+    )
+    assert r.returncode == 0
+    assert "Cost: 1000 parts x 0.35 = 350.00" in r.stdout
+    assert "counted as written (add --var NAME=LEN): brand" in r.stdout
+    r = run_script(SKILL, SCRIPT, "x" * 161, "--recipients", "10", "--price-per-part", "0.25", "--json")
+    assert json.loads(r.stdout)["cost"] == {
+        "recipients": 10,
+        "price_per_part": 0.25,
+        "total_parts": 20,
+        "total_cost": 5.0,
+    }
+
+
+def test_template_option_errors():
+    assert run_script(SKILL, SCRIPT, "hi", "--var", "bad").returncode == 2
+    assert run_script(SKILL, SCRIPT, "hi", "--recipients", "10").returncode == 2
+    assert run_script(SKILL, SCRIPT, "hi", "--recipients", "-1", "--price-per-part", "1").returncode == 2
